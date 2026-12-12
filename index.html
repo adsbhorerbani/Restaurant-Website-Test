@@ -5060,5 +5060,239 @@ async function tqCustomerMode(table) {
   })();
 })();
 </script>
+  <!-- ===================== REPORT CENTER REDESIGN ADDON =====================
+     Paste this whole block just BEFORE </body> (after the last addon).
+     Screen, PDF, Excel/CSV (unchanged) ar Print - sob jaygay notun design kaj korbe.
+======================================================================== -->
+<style>
+  .rcx { font-family:'Inter',system-ui,sans-serif; color:#1d2939; display:flex; flex-direction:column; gap:18px; }
+  .rcx * { box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+
+  /* ---- colour helpers (print-safe) ---- */
+  .rcx .c-pos, #isolated-print-mount .rcx .c-pos { color:#067647 !important; }
+  .rcx .c-neg, #isolated-print-mount .rcx .c-neg { color:#b42318 !important; }
+  .rcx .c-amb, #isolated-print-mount .rcx .c-amb { color:#b54708 !important; }
+  .rcx .c-wh,  #isolated-print-mount .rcx .c-wh  { color:#ffffff !important; }
+  .rcx .c-mut, #isolated-print-mount .rcx .c-mut { color:#667085 !important; }
+  .rcx .c-ink, #isolated-print-mount .rcx .c-ink { color:#101828 !important; }
+  .rcx .c-soft,#isolated-print-mount .rcx .c-soft{ color:#cbd5e1 !important; }
+
+  /* ---- header ---- */
+  .rcx-top { display:flex; align-items:center; gap:16px; padding:18px 22px; border-radius:16px; background:linear-gradient(120deg,#12141a 0%,#232733 100%); }
+  .rcx-top img { width:62px; height:62px; object-fit:contain; background:#fff; border-radius:14px; padding:4px; flex-shrink:0; }
+  .rcx-top .nm { font-size:22px; font-weight:800; letter-spacing:-.3px; line-height:1.15; }
+  .rcx-top .ad { font-size:11px; margin-top:3px; }
+  .rcx-top .rt { margin-left:auto; text-align:right; flex-shrink:0; }
+  .rcx-top .tag { display:inline-block; background:#e11d2e; padding:4px 12px; border-radius:999px; font-size:10px; font-weight:800; letter-spacing:1.2px; }
+  .rcx-top .pr { font-size:13px; font-weight:800; margin-top:8px; }
+  .rcx-top .gen { font-size:10px; margin-top:2px; }
+
+  /* ---- hero ---- */
+  .rcx-hero { border-radius:16px; padding:22px 24px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; }
+  .rcx-hero.up { background:linear-gradient(135deg,#067647 0%,#12b76a 100%); }
+  .rcx-hero.dn { background:linear-gradient(135deg,#912018 0%,#e11d2e 100%); }
+  .rcx-hero .lb { font-size:11px; font-weight:800; letter-spacing:1.4px; opacity:.9; }
+  .rcx-hero .big { font-size:40px; font-weight:800; letter-spacing:-1px; line-height:1.1; margin-top:4px; }
+  .rcx-hero .eq { font-size:12px; margin-top:8px; opacity:.92; }
+  .rcx-hero .mg { text-align:center; background:rgba(255,255,255,.18); border-radius:14px; padding:12px 22px; }
+  .rcx-hero .mg b { display:block; font-size:28px; font-weight:800; line-height:1.1; }
+  .rcx-hero .mg span { font-size:10px; font-weight:700; letter-spacing:1px; opacity:.9; }
+
+  /* ---- KPI cards ---- */
+  .rcx-kpis { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+  @media (min-width:1024px){ .rcx-kpis { grid-template-columns:repeat(6,minmax(0,1fr)); } }
+  .rcx-kpi { background:#fff; border:1px solid #e6e8ec; border-top:4px solid var(--k,#667085); border-radius:12px; padding:12px 14px; box-shadow:0 1px 2px rgba(16,24,40,.05); }
+  .rcx-kpi .t { font-size:10px; font-weight:800; letter-spacing:.8px; text-transform:uppercase; }
+  .rcx-kpi .v { font-size:19px; font-weight:800; margin-top:6px; letter-spacing:-.4px; white-space:nowrap; }
+  .rcx-kpi .s { font-size:10px; margin-top:3px; }
+
+  /* ---- section card ---- */
+  .rcx-card { background:#fff; border:1px solid #e6e8ec; border-radius:14px; overflow:hidden; box-shadow:0 1px 2px rgba(16,24,40,.05); break-inside:avoid; }
+  .rcx-h { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px 16px; background:#f9fafb; border-bottom:1px solid #e6e8ec; }
+  .rcx-h b { font-size:13px; font-weight:800; display:flex; align-items:center; gap:8px; }
+  .rcx-h b::before { content:""; width:4px; height:16px; border-radius:2px; background:#e11d2e; }
+  .rcx-h span { font-size:11px; }
+  .rcx-body { padding:14px 16px; }
+
+  /* ---- tables ---- */
+  .rcx table { width:100%; border-collapse:collapse; font-size:12px; }
+  .rcx th { text-align:left; padding:9px 12px; font-size:10px; font-weight:800; letter-spacing:.7px; text-transform:uppercase; background:#f2f4f7; color:#475467 !important; border-bottom:1px solid #e6e8ec; }
+  .rcx td { padding:9px 12px; border-bottom:1px solid #f0f2f5; }
+  .rcx tbody tr:nth-child(even) td { background:#fafbfc; }
+  .rcx .r { text-align:right; white-space:nowrap; }
+  .rcx .b { font-weight:800; }
+  .rcx tfoot td { background:#101828 !important; font-weight:800; border:0; padding:11px 12px; }
+  .rcx .pill { display:inline-block; padding:2px 9px; border-radius:999px; font-size:10px; font-weight:800; }
+  .rcx .pill.g { background:#d1fadf; } .rcx .pill.r { background:#fee4e2; }
+  .rcx .rk { display:inline-flex; width:22px; height:22px; border-radius:50%; align-items:center; justify-content:center; font-size:11px; font-weight:800; background:#f2f4f7; }
+  .rcx .rk.t1 { background:#fef0c7; } .rcx .rk.t2 { background:#e4e7ec; } .rcx .rk.t3 { background:#fcdcc4; }
+  .rcx .sh { height:6px; border-radius:3px; background:#eef0f3; margin-top:4px; min-width:70px; }
+  .rcx .sh i { display:block; height:6px; border-radius:3px; background:#e11d2e; }
+  .rcx .tw { overflow-x:auto; }
+
+  /* ---- breakdown ---- */
+  .rcx-3 { display:grid; grid-template-columns:1fr; gap:14px; }
+  @media (min-width:1024px){ .rcx-3 { grid-template-columns:repeat(3,1fr); } }
+  .rcx .bar { margin-bottom:11px; }
+  .rcx .bar .l { display:flex; justify-content:space-between; gap:8px; font-size:12px; font-weight:700; }
+  .rcx .bar .tr { height:8px; border-radius:4px; background:#eef0f3; margin-top:5px; }
+  .rcx .bar .tr i { display:block; height:8px; border-radius:4px; }
+  .rcx .nodata { text-align:center; padding:18px 0; font-size:12px; }
+
+  /* ---- footer ---- */
+  .rcx-ft { display:flex; justify-content:space-between; align-items:flex-end; gap:20px; padding:10px 4px 0; }
+  .rcx-ft .sg { width:170px; border-top:1px solid #98a2b3; padding-top:5px; font-size:10px; text-align:center; }
+  .rcx-ft .nt { font-size:10px; text-align:center; flex:1; }
+</style>
+
+<script>
+(function () {
+  const BN = n => Math.round(Number(n) || 0).toLocaleString('en-US');
+  const TK = n => '৳ ' + BN(n);
+  const sg = v => (v >= 0 ? '+' : '−') + ' ' + TK(Math.abs(v));
+
+  /* ---------- Header ---------- */
+  window.rcHeaderHtml = function (d, logo) {
+    const gen = new Date().toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+    return `<div class="rcx" style="margin-bottom:18px"><div class="rcx-top">
+      <img src="${logo || getLogo()}" alt="logo">
+      <div style="min-width:0">
+        <div class="nm c-wh">${esc(shopConfig.name)}</div>
+        <div class="ad c-soft">${esc(shopConfig.address)} • ${esc(shopConfig.phone)}</div>
+      </div>
+      <div class="rt">
+        <span class="tag c-wh">BUSINESS REPORT</span>
+        <div class="pr c-wh">${esc(d.from)} → ${esc(d.to)}</div>
+        <div class="gen c-soft">Generated: ${esc(gen)}</div>
+      </div></div></div>`;
+  };
+
+  /* ---------- Body ---------- */
+  window.rcBuildHtml = function (d) {
+    const up = d.net >= 0;
+    const margin = d.rev ? (d.net / d.rev) * 100 : 0;
+    const avg = d.ps.length ? d.rev / d.ps.length : 0;
+    const pl = v => `<span class="b ${v >= 0 ? 'c-pos' : 'c-neg'}">${sg(v)}</span>`;
+
+    /* KPI */
+    const kpi = (t, v, sub, col, cls) => `<div class="rcx-kpi" style="--k:${col}">
+      <div class="t c-mut">${t}</div><div class="v ${cls || 'c-ink'}">${TK(v)}</div><div class="s c-mut">${sub}</div></div>`;
+    const kpis = [
+      kpi('💰 Total Sell', d.rev, d.ps.length + ' orders • avg ' + TK(avg), '#2e90fa'),
+      kpi('🍳 Food Cost', d.cost, 'Dish banate khoroch', '#f79009', 'c-amb'),
+      kpi('📊 Gross Profit', d.gross, 'Sell − Food cost', d.gross >= 0 ? '#12b76a' : '#e11d2e', d.gross >= 0 ? 'c-pos' : 'c-neg'),
+      kpi('🛒 Expenses', d.exp, 'Bazar, rent, salary', '#e11d2e', 'c-neg'),
+      kpi(up ? '📈 Net Profit' : '📉 Net Loss', Math.abs(d.net), 'Sob khoroch-er por', up ? '#12b76a' : '#e11d2e', up ? 'c-pos' : 'c-neg'),
+      kpi('📒 Due (বাকি)', d.due, 'Discount ' + TK(d.disc), '#7a5af8', 'c-ink')
+    ].join('');
+
+    /* Daily chart (chronological, last 31 days max) */
+    const days = d.dayRows.slice().sort((a, b) => a.date < b.date ? -1 : 1).slice(-31);
+    let chart = '<div class="nodata c-mut">No data in this period</div>';
+    if (days.length) {
+      const W = 720, H = 190, pL = 44, pB = 26, pT = 12, pR = 8;
+      const iw = W - pL - pR, ih = H - pT - pB;
+      const mx = Math.max(1, ...days.map(x => x.sales));
+      const slot = iw / days.length, bw = Math.min(34, slot * 0.62);
+      const grid = [0, .5, 1].map(f => {
+        const y = pT + ih - ih * f;
+        return `<line x1="${pL}" x2="${W - pR}" y1="${y}" y2="${y}" stroke="#e6e8ec" stroke-dasharray="3 3"/><text x="${pL - 6}" y="${y + 3}" text-anchor="end" font-size="9" fill="#667085">${BN(mx * f)}</text>`;
+      }).join('');
+      const bars = days.map((x, i) => {
+        const cx = pL + slot * i + slot / 2;
+        const h = Math.max(2, x.sales / mx * ih);
+        const ph = Math.max(0, x.profit) / mx * ih;
+        const lbl = days.length <= 16 || i % Math.ceil(days.length / 12) === 0 ? `<text x="${cx}" y="${H - 9}" text-anchor="middle" font-size="9" fill="#667085">${x.date.slice(5)}</text>` : '';
+        return `<rect x="${cx - bw / 2}" y="${pT + ih - h}" width="${bw}" height="${h}" rx="3" fill="#cfd8e3"/>
+                ${ph ? `<rect x="${cx - bw / 2}" y="${pT + ih - ph}" width="${bw}" height="${ph}" rx="3" fill="${x.profit >= 0 ? '#12b76a' : '#e11d2e'}"/>` : ''}${lbl}`;
+      }).join('');
+      chart = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">${grid}${bars}</svg>
+        <div style="display:flex;gap:16px;justify-content:center;font-size:10px;margin-top:6px" class="c-mut">
+          <span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#cfd8e3;margin-right:5px"></i>Sell</span>
+          <span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#12b76a;margin-right:5px"></i>Profit</span></div>`;
+    }
+
+    /* Day-wise table */
+    const dayRows = d.dayRows.map(r => `<tr>
+      <td class="b">${r.date}</td><td class="r">${r.orders}</td><td class="r">${TK(r.sales)}</td>
+      <td class="r c-amb">${TK(r.cost)}</td><td class="r c-neg">${TK(r.exp)}</td>
+      <td class="r">${pl(r.profit)} <span class="pill ${r.profit >= 0 ? 'g c-pos' : 'r c-neg'}">${r.profit >= 0 ? 'PROFIT' : 'LOSS'}</span></td></tr>`).join('')
+      || '<tr><td colspan="6" class="nodata c-mut">No data in this period</td></tr>';
+
+    /* Dish-wise table */
+    const topQty = Math.max(1, ...d.dishRows.map(x => x.qty));
+    const dishRows = d.dishRows.map((r, i) => `<tr>
+      <td><span class="rk ${i < 3 ? 't' + (i + 1) : ''} c-ink">${i + 1}</span></td>
+      <td><span class="b">${esc(r.name)}</span><div class="sh"><i style="width:${Math.max(4, r.qty / topQty * 100)}%"></i></div></td>
+      <td class="r b">${r.qty}</td><td class="r">${TK(r.sales)}</td><td class="r c-amb">${TK(r.cost)}</td><td class="r">${pl(r.profit)}</td></tr>`).join('')
+      || '<tr><td colspan="6" class="nodata c-mut">No dishes sold</td></tr>';
+
+    /* Breakdown bars */
+    const bars = (rows, color) => {
+      const tot = rows.reduce((a, x) => a + x[1], 0) || 1;
+      return rows.length ? rows.map(([n, v]) => `<div class="bar">
+        <div class="l"><span class="c-ink">${esc(n)}</span><span class="c-ink">${TK(v)} <span class="c-mut" style="font-weight:600">(${Math.round(v / tot * 100)}%)</span></span></div>
+        <div class="tr"><i style="width:${Math.max(3, v / tot * 100)}%;background:${color}"></i></div></div>`).join('')
+        : '<div class="nodata c-mut">No data</div>';
+    };
+
+    return `<div class="rcx">
+      <div class="rcx-hero ${up ? 'up' : 'dn'}">
+        <div>
+          <div class="lb c-wh">${up ? '✅ NET PROFIT' : '⚠️ NET LOSS'} • ${esc(d.from)} → ${esc(d.to)}</div>
+          <div class="big c-wh">${TK(Math.abs(d.net))}</div>
+          <div class="eq c-wh">Sell ${TK(d.rev)} − Khabar khoroch ${TK(d.cost)} − Bazar/Opo. khoroch ${TK(d.exp)}</div>
+        </div>
+        <div class="mg"><b class="c-wh">${margin.toFixed(1)}%</b><span class="c-wh">PROFIT MARGIN</span></div>
+      </div>
+
+      <div class="rcx-kpis">${kpis}</div>
+
+      <div class="rcx-card">
+        <div class="rcx-h"><b class="c-ink">Daily Sell & Profit</b><span class="c-mut">${days.length} day(s)</span></div>
+        <div class="rcx-body">${chart}</div>
+      </div>
+
+      <div class="rcx-card">
+        <div class="rcx-h"><b class="c-ink">📅 Day-wise Sell, Profit & Loss</b><span class="c-mut">${d.dayRows.length} day(s)</span></div>
+        <div class="tw"><table>
+          <thead><tr><th>Date</th><th class="r">Orders</th><th class="r">Sell</th><th class="r">Food Cost</th><th class="r">Expense</th><th class="r">Profit / Loss</th></tr></thead>
+          <tbody>${dayRows}</tbody>
+          <tfoot><tr><td class="c-wh">TOTAL</td><td class="r c-wh">${d.ps.length}</td><td class="r c-wh">${TK(d.rev)}</td><td class="r c-wh">${TK(d.cost)}</td><td class="r c-wh">${TK(d.exp)}</td>
+            <td class="r ${up ? 'c-pos' : 'c-neg'}" style="background:#fff !important">${sg(d.net)}</td></tr></tfoot>
+        </table></div>
+      </div>
+
+      <div class="rcx-card">
+        <div class="rcx-h"><b class="c-ink">🍽️ Dish-wise Report</b><span class="c-mut">Best seller first</span></div>
+        <div class="tw"><table>
+          <thead><tr><th style="width:36px">#</th><th>Dish (Portion)</th><th class="r">Qty</th><th class="r">Sell</th><th class="r">Food Cost</th><th class="r">Profit / Loss</th></tr></thead>
+          <tbody>${dishRows}</tbody>
+        </table></div>
+      </div>
+
+      <div class="rcx-3">
+        <div class="rcx-card"><div class="rcx-h"><b class="c-ink">💳 Payment Method</b></div><div class="rcx-body">${bars(d.pay, '#12b76a')}</div></div>
+        <div class="rcx-card"><div class="rcx-h"><b class="c-ink">🛍️ Order Type</b></div><div class="rcx-body">${bars(d.type, '#e11d2e')}</div></div>
+        <div class="rcx-card"><div class="rcx-h"><b class="c-ink">🛒 Expense Category</b></div><div class="rcx-body">${bars(d.expCat, '#f79009')}</div></div>
+      </div>
+
+      <div class="rcx-ft">
+        <div class="sg c-mut">Prepared by</div>
+        <div class="nt c-mut">${esc(shopConfig.name)} • Computer generated business report</div>
+        <div class="sg c-mut">Authorized signature</div>
+      </div>
+    </div>`;
+  };
+
+  /* Print: A4 margin + keep colours */
+  const oPrint = window.rcPrint;
+  window.rcPrint = function () { oPrint(); };
+
+  /* Already open thakle sathe sathe refresh */
+  const rc = document.getElementById('view-rc');
+  if (rc && !rc.classList.contains('hidden') && typeof renderReportCenter === 'function') renderReportCenter();
+})();
+</script>
 </body>
 </html>
